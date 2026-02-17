@@ -1,0 +1,147 @@
+selectStmt <- SELECT selectList fromClause? whereClause? groupByClause? havingClause? orderByClause? limitClause? offsetClause?
+
+selectList <- STAR / selectItem (COMMA selectItem)*
+
+selectItem <- expr asAlias?
+
+asAlias <- AS identifier
+
+fromClause <- FROM tableRef (COMMA tableRef)*
+
+tableRef <- identifier tableAlias?
+
+tableAlias <- AS? identifier
+
+whereClause <- WHERE expr
+
+groupByClause <- GROUP BY expr (COMMA expr)*
+
+havingClause <- HAVING expr
+
+orderByClause <- ORDER BY orderByItem (COMMA orderByItem)*
+
+orderByItem <- expr orderDirection? nullsOrder?
+
+orderDirection <- ASC / DESC
+
+nullsOrder <- NULLS nullsPosition
+
+nullsPosition <- FIRST / LAST
+
+limitClause <- LIMIT intLiteral
+
+offsetClause <- OFFSET intLiteral
+
+expr <- orExpr
+
+orExpr <- andExpr (OR andExpr)*
+
+andExpr <- comparisonExpr (AND comparisonExpr)*
+
+comparisonExpr <- additiveExpr (comparisonOp additiveExpr)?
+
+comparisonOp <- EQUALS / NOT_EQUALS / LESS_THAN_EQUALS / GREATER_THAN_EQUALS / LESS_THAN / GREATER_THAN / LIKE / IN / IS
+
+additiveExpr <- multiplicativeExpr (additiveOp multiplicativeExpr)*
+
+additiveOp <- PLUS / MINUS
+
+multiplicativeExpr <- unaryExpr (multiplicativeOp unaryExpr)*
+
+multiplicativeOp <- MULTIPLY / DIVIDE / MODULO
+
+unaryExpr <- unaryOp? primaryExpr
+
+unaryOp <- NOT / MINUS
+
+primaryExpr <- literal / functionCall / caseExpr / columnRef / LPAREN expr RPAREN / subquery
+
+functionCall <- identifier LPAREN functionArgs? RPAREN
+
+functionArgs <- DISTINCT? expr (COMMA expr)*
+
+caseExpr <- CASE caseOperand? whenClause+ elseClause? END
+
+caseOperand <- expr
+
+whenClause <- WHEN expr THEN expr
+
+elseClause <- ELSE expr
+
+subquery <- LPAREN selectStmt RPAREN
+
+columnRef <- qualifiedColumn / identifier
+
+qualifiedColumn <- identifier DOT identifier
+
+literal <- stringLiteral / numericLiteral / booleanLiteral / nullLiteral
+
+stringLiteral <- STRING_LIT
+
+numericLiteral <- decimalLiteral / intLiteral
+
+intLiteral <- INT_LIT
+
+decimalLiteral <- DECIMAL_LIT
+
+booleanLiteral <- TRUE / FALSE
+
+nullLiteral <- NULL
+
+identifier <- ~[a-zA-Z_][a-zA-Z0-9_]*~ ws
+
+SELECT <- "SELECT" ws
+FROM <- "FROM" ws
+WHERE <- "WHERE" ws
+AS <- "AS" ws
+GROUP <- "GROUP" ws
+BY <- "BY" ws
+HAVING <- "HAVING" ws
+ORDER <- "ORDER" ws
+ASC <- "ASC" ws
+DESC <- "DESC" ws
+NULLS <- "NULLS" ws
+FIRST <- "FIRST" ws
+LAST <- "LAST" ws
+LIMIT <- "LIMIT" ws
+OFFSET <- "OFFSET" ws
+AND <- "AND" ws
+OR <- "OR" ws
+NOT <- "NOT" ws
+LIKE <- "LIKE" ws
+IN <- "IN" ws
+IS <- "IS" ws
+CASE <- "CASE" ws
+WHEN <- "WHEN" ws
+THEN <- "THEN" ws
+ELSE <- "ELSE" ws
+END <- "END" ws
+TRUE <- "TRUE" ws
+FALSE <- "FALSE" ws
+NULL <- "NULL" ws
+DISTINCT <- "DISTINCT" ws
+
+STAR <- "*" ws
+DOT <- "." ws
+COMMA <- "," ws
+LPAREN <- "(" ws
+RPAREN <- ")" ws
+
+EQUALS <- "=" ws
+NOT_EQUALS <- "!=" ws / "<>" ws
+LESS_THAN <- "<" ws
+LESS_THAN_EQUALS <- "<=" ws
+GREATER_THAN <- ">" ws
+GREATER_THAN_EQUALS <- ">=" ws
+PLUS <- "+" ws
+MINUS <- "-" ws
+MULTIPLY <- "*" ws
+DIVIDE <- "/" ws
+MODULO <- "%" ws
+
+STRING_LIT <- ~'[^']*'~ ws
+INT_LIT <- ~[0-9]+~ ws
+DECIMAL_LIT <- ~[0-9]+\.[0-9]+~ ws
+
+ws <- ~[ \t\n\r]*~
+

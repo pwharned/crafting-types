@@ -1,0 +1,50 @@
+createTable <- CREATE TABLE ifNotExists? identifier LPAREN columnDefList RPAREN
+
+ifNotExists <- IF NOT EXISTS
+
+columnDefList <- columnDef (COMMA columnDef)*
+
+columnDef <- identifier dataType notNull? defaultValue? columnConstraints*
+
+dataType <-  INT / varcharType / INTEGER / BIGINT / TEXT / BOOLEAN / TIMESTAMP
+
+notNull <- NOT NULL
+
+defaultValue <- DEFAULT literal
+
+
+columnConstraints <- PRIMARY / UNIQUE
+
+
+literal <- STRING_LIT / INT_LIT / NULL
+identifier <- ~[a-zA-Z_][a-zA-Z0-9_]*~ ws
+
+CREATE <- "CREATE" ws
+TABLE <- "TABLE" ws
+IF <- "IF" ws
+NOT <- "NOT" ws
+EXISTS <- "EXISTS" ws
+PRIMARY <- "PRIMARY" ws "KEY" ws
+UNIQUE <- "UNIQUE" ws
+DEFAULT <- "DEFAULT" ws
+NULL <- "NULL" ws
+VARCHAR <- "VARCHAR"
+varcharType <- VARCHAR "(" ws INT_LIT ws ")" ws
+INT <- "INT" ws
+INTEGER <- "INTEGER" ws
+BIGINT <- "BIGINT" ws
+TEXT <- "TEXT" ws
+BOOLEAN <- "BOOLEAN" ws
+TIMESTAMP <- "TIMESTAMP" ws
+
+LPAREN <- ws "(" ws
+RPAREN <- ws ")" ws
+COMMA <- ws "," ws
+
+
+STRING_LIT <- ~'[^']*'~ ws
+INT_LIT <- ~[0-9]+~ ws
+ws <- ~[ \t\n\r]*~
+
+
+
